@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Silvaa Shop — Loja</title>
+  <style>
+    /* Basic reset + fonts */
+    * { box-sizing: border-box; margin:0; padding:0; font-family: 'Poppins', sans-serif; }
+    html,body { height:100%; }
+    body {
+      min-height:100vh;
+      background: radial-gradient(circle at 10% 10%, #0b0b0f 0%, #050507 35%, #000000 100%);
+      color: #e9eef7;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+
+    /* Background animated circles */
+    .circles { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .circles span { position:absolute; bottom:-200px; width:18px; height:18px; border-radius:50%; background:rgba(255,255,255,0.06); animation:rise 22s linear infinite; }
+    .circles span:nth-child(2){ left:10%; width:28px; height:28px; animation-duration:28s;}
+    .circles span:nth-child(3){ left:20%; width:22px; height:22px; animation-duration:20s;}
+    .circles span:nth-child(4){ left:33%; width:40px; height:40px; animation-duration:30s; opacity:0.04;}
+    .circles span:nth-child(5){ left:47%; width:16px; height:16px; animation-duration:18s;}
+    .circles span:nth-child(6){ left:62%; width:36px; height:36px; animation-duration:26s; opacity:0.03;}
+    .circles span:nth-child(7){ left:75%; width:20px; height:20px; animation-duration:24s;}
+    .circles span:nth-child(8){ left:86%; width:14px; height:14px; animation-duration:21s; opacity:0.07;}
+    @keyframes rise { 0%{transform:translateY(0) rotate(0deg); opacity:1}100%{transform:translateY(-1400px) rotate(720deg); opacity:0} }
+
+    /* App layout */
+    .app { position:relative; z-index:1; width:1000px; max-width:calc(100vw - 32px); min-height:700px; display:flex; gap:24px; align-items:stretch; justify-content:center; }
+
+    /* Auth card */
+    .auth-card {
+      width:360px; padding:28px; border-radius:14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border:1px solid rgba(255,255,255,0.06); backdrop-filter:blur(8px); box-shadow:0 8px 36px rgba(0,0,0,0.6);
+    }
+    .brand { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+    .logo { width:56px; height:56px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#7b61ff,#ff5ba6); color:white; font-weight:800; font-size:18px; }
+    .brand h1 { font-size:18px; } .brand p { font-size:12px; color:rgba(233,238,247,0.7); }
+    h2 { margin-bottom:8px; text-transform:uppercase; font-size:18px; }
+    .input-box { margin-bottom:12px; }
+    .input-box input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:#fff; outline:none; }
+    .btn { width:100%; padding:12px; border-radius:10px; border:none; font-weight:800; cursor:pointer; background:linear-gradient(90deg,#fff,#e6e6e6); color:#111; }
+    .toggle { text-align:center; margin-top:10px; color:rgba(233,238,247,0.7); }
+    .toggle span { color:#9aa0ff; text-decoration:underline; cursor:pointer; }
+
+    /* Store panel */
+    .store {
+      flex:1; padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.04);
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); box-shadow:0 8px 36px rgba(0,0,0,0.6); display:flex; flex-direction:column;
+    }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .search { flex:1; padding:8px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:#ddd; max-width:520px; }
+    .top-actions { display:flex; gap:10px; align-items:center; }
+    .icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.03); cursor:pointer; border:1px solid rgba(255,255,255,0.04); }
+    .user-bubble { padding:8px 12px; border-radius:10px; background:rgba(255,255,255,0.02); font-weight:700; }
+
+    .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:16px; overflow:auto; padding:6px; flex:1; }
+    .card { border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.03); background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); display:flex; flex-direction:column; gap:8px; transition:transform .14s, box-shadow .14s; }
+    .card:hover { transform:translateY(-6px); box-shadow:0 18px 40px rgba(0,0,0,0.6); }
+    .thumb { height:140px; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f0f13,#111217); border:1px solid rgba(255,255,255,0.03); }
+    .title { font-weight:800; }
+    .desc { font-size:13px; color:rgba(255,255,255,0.7); min-height:40px; }
+    .price-row { display:flex; justify-content:space-between; align-items:center; margin-top:auto; }
+    .price { font-weight:900; background:linear-gradient(90deg,#7b61ff,#ff5ba6); -webkit-background-clip:text; color:transparent; }
+    .buy { padding:8px 12px; border-radius:8px; border:none; background:rgba(255,255,255,0.06); color:#fff; cursor:pointer; font-weight:800; }
+
+    /* cart panel */
+    .cart-panel { position:fixed; right:18px; top:18px; width:360px; max-height:calc(100vh - 36px); padding:12px; border-radius:12px; background:linear-gradient(180deg, rgba(10,10,12,0.98), rgba(8,8,10,0.99)); border:1px solid rgba(255,255,255,0.04); z-index:60; overflow:auto; box-shadow:0 30px 80px rgba(0,0,0,0.7); }
+    .cart-item { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,0.03); }
+    .cart-thumb { width:56px; height:46px; border-radius:8px; background:#0b0b0d; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; }
+    .small-btn { padding:8px; border-radius:8px; border:none; background:rgba(255,255,255,0.03); color:#fff; cursor:pointer; }
+
+    /* checkout modal (wide) */
+    .checkout-modal { position:fixed; right:380px; display:none; width:760px; max-width:calc(100vw - 32px); padding:12px; border-radius:12px; background:linear-gradient(180deg, rgba(10,10,12,0.98), rgba(8,8,10,0.99)); border:1px solid rgba(255,255,255,0.04); z-index:70; box-shadow:0 30px 80px rgba(0,0,0,0.7); }
+    .checkout-flex { display:flex; gap:16px; }
+    .checkout-left { flex:1; }
+    .checkout-right { width:320px; border-left:1px solid rgba(255,255,255,0.03); padding-left:12px; }
+
+    /* pix panel */
+    .pix-panel { position:fixed; right:18px; bottom:18px; width:360px; display:none; padding:12px; border-radius:12px; background:linear-gradient(180deg, rgba(10,10,12,0.98), rgba(8,8,10,0.99)); border:1px solid rgba(255,255,255,0.04); z-index:80; box-shadow:0 30px 80px rgba(0,0,0,0.7); }
+
+    /* small helpers */
+    .muted { color:rgba(255,255,255,0.7); font-size:13px; }
+    .admin-badge { padding:6px 10px; border-radius:8px; background:linear-gradient(90deg,#ffb86b,#ff6b6b); color:#111; font-weight:800; }
+
+    @media (max-width:980px) {
+      .app { flex-direction:column; padding:12px; width:100%; max-width:100vw; }
+      .checkout-modal { right:12px; left:12px; width:auto; max-width:calc(100vw - 24px); }
+      .cart-panel { right:12px; bottom:12px; top:auto; width:calc(100% - 24px); max-height:360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="circles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="app" id="app">
+    <!-- AUTH -->
+    <div class="auth-card" id="authCard">
+      <div class="brand">
+        <div class="logo">SS</div>
+        <div>
+          <h1>Silvaa Shop</h1>
+          <p class="muted">Loja — demo local</p>
+        </div>
+      </div>
+
+      <!-- login view -->
+      <div id="loginView">
+        <h2>Entrar</h2>
+        <div class="input-box"><input id="loginUser" placeholder="Usuário" autocomplete="username"></div>
+        <div class="input-box"><input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password"></div>
+        <button class="btn" id="btnLogin">Entrar</button>
+        <p id="loginMsg" class="muted"></p>
+        <p class="toggle">Ainda não tem conta? <span id="toRegister">Registrar</span></p>
+      </div>
+
+      <!-- register view -->
+      <div id="registerView" style="display:none;">
+        <h2>Registrar</h2>
+        <div class="input-box"><input id="regUser" placeholder="Usuário"></div>
+        <div class="input-box"><input id="regPass" type="password" placeholder="Senha"></div>
+        <div class="input-box"><input id="regPass2" type="password" placeholder="Confirmar senha"></div>
+        <button class="btn" id="btnRegister">Criar Conta</button>
+        <p id="registerMsg" class="muted"></p>
+        <p class="toggle">Já tem conta? <span id="toLogin">Fazer Login</span></p>
+      </div>
+
+      <footer style="margin-top:12px; font-size:12px; color:rgba(255,255,255,0.55)">© <span id="year"></span> — Silvaa Shop (demo)</footer>
+    </div>
+
+    <!-- STORE -->
+    <div class="store" id="storeView" style="display:none;">
+      <div class="topbar">
+        <input id="searchInput" class="search" placeholder="Buscar produtos (ex: conta steam)..." />
+        <div class="top-actions">
+          <div class="user-bubble" id="userBubble">Olá, convidado</div>
+          <div class="icon" id="adminPanelBtn" title="Painel admin">🔧</div>
+          <div class="icon" id="cartToggle" title="Carrinho">🛒</div>
+          <div class="icon" id="btnLogout" title="Sair">⎋</div>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid">
+        <!-- products injected by JS -->
+      </div>
+
+      <footer style="margin-top:10px; font-size:12px; color:rgba(255,255,255,0.5)">Produtos com estoque limitado = contas únicas (ex: Steam). Adicione pelo painel admin.</footer>
+    </div>
+  </div>
+
+  <!-- CART PANEL -->
+  <div id="cartPanel" class="cart-panel" style="display:none;">
+    <h3>Carrinho</h3>
+    <div id="cartList" style="margin-top:10px;"></div>
+    <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:900">Total: <span id="cartTotal">R$ 0,00</span></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="openCheckout">Finalizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="checkout-modal" style="display:none;">
+    <div class="checkout-flex">
+      <div class="checkout-left">
+        <h3>Checkout</h3>
+        <div style="margin-top:8px">
+          <strong>Forma de pagamento</strong>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <label style="flex:1; display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; background:rgba(255,255,255,0.02); cursor:pointer;">
+              <input type="radio" name="payMethod" value="pix" checked> 
+              <span title="PIX" style="display:inline-flex;align-items:center;gap:6px">
+                <svg width="32" height="32" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#00A650"></rect><path d="M6 12h12" stroke="#fff" stroke-width="1.5" stroke-linecap="round" /></svg>
+                <span class="muted" style="font-weight:800">PIX</span>
+              </span>
+            </label>
+
+            <label style="flex:1; display:flex; align-items:center; gap:8px; padding:8px; border-radius:8px; background:rgba(255,255,255,0.02); cursor:pointer;">
+              <input type="radio" name="payMethod" value="mp">
+              <span title="Mercado Pago" style="display:inline-flex;align-items:center;gap:6px">
+                <svg width="32" height="32" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0066FF"></rect><path d="M7 9c0 2 2 3 4 3s4-1 4-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="muted" style="font-weight:800">Mercado Pago</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong>Contato</strong>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="checkoutName" placeholder="Nome" style="flex:1; padding:10px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+            <input id="checkoutSurname" placeholder="Sobrenome" style="flex:1; padding:10px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+          </div>
+          <div style="margin-top:8px;">
+            <input id="checkoutEmail" placeholder="Email" style="width:100%; padding:10px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+          </div>
+          <div style="margin-top:8px;">
+            <input id="checkoutDiscord" placeholder="Discord (opcional)" style="width:100%; padding:10px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <input type="checkbox" id="agreeTerms"> <label for="agreeTerms" class="muted">Aceito os termos desta compra.</label>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn" id="payNowBtn" style="flex:1;">Pagar</button>
+          <button class="btn" id="cancelCheckout" style="flex:0 0 120px; background:rgba(255,255,255,0.06)">Fechar</button>
+        </div>
+      </div>
+
+      <div class="checkout-right">
+        <h3>Resumo</h3>
+        <div id="checkoutItems" style="max-height:260px; overflow:auto; margin-top:8px;"></div>
+        <div style="margin-top:10px; font-weight:900">Total: <span id="checkoutTotal">R$ 0,00</span></div>
+        <hr style="margin:10px 0; border-color:rgba(255,255,255,0.03)">
+        <div id="paymentInstructions" class="muted">Selecione uma forma de pagamento e clique em <strong>Pagar</strong>. Será exibido QR e chave.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIX / MP panel (compact) -->
+  <div id="pixPanel" class="pix-panel" style="display:none;">
+    <h3>PIX / Mercado Pago</h3>
+    <div id="pixContent" style="margin-top:8px;"></div>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn" id="copyPixBtn">Copiar chave</button>
+      <button class="btn" id="confirmPaidBtn" style="background:linear-gradient(90deg,#7b61ff,#ff5ba6); color:#fff">Confirmar pagamento</button>
+    </div>
+    <div style="margin-top:10px;">
+      <a id="downloadPackBtn" class="btn" href="#" target="_blank" style="display:none; text-decoration:none; text-align:center;">📦 Baixar Pack</a>
+    </div>
+    <p class="muted" style="margin-top:8px">QR gerado via serviço externo (precisa internet). Compra simulada.</p>
+  </div>
+
+  <!-- ADMIN PANEL modal (only visible to admin) -->
+  <div id="adminModal" class="checkout-modal" style="display:none; right:50%; transform:translateX(50%);">
+    <div style="display:flex; gap:12px;">
+      <div style="flex:1;">
+        <h3>Painel Admin</h3>
+        <div style="margin-top:8px;">
+          <strong>Adicionar Produto</strong>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="admTitle" placeholder="Título (ex: Conta Steam #1)" style="flex:1; padding:8px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+          </div>
+          <div style="margin-top:8px;">
+            <input id="admDesc" placeholder="Descrição" style="width:100%; padding:8px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="admPrice" placeholder="Preço (ex: 49.90)" style="padding:8px; width:120px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+            <input id="admStock" placeholder="Estoque (ex: 1)" style="padding:8px; width:120px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#fff">
+            <button class="btn" id="addProdBtn" style="width:140px">Adicionar</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong>Produtos (gerenciar)</strong>
+          <div id="adminProdList" style="max-height:240px; overflow:auto; margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div style="width:320px; border-left:1px solid rgba(255,255,255,0.03); padding-left:12px;">
+        <h3>Status Admin</h3>
+        <div id="adminInfo" style="margin-top:8px;"></div>
+        <div style="margin-top:10px;">
+          <button class="btn" id="closeAdmin" style="background:rgba(255,255,255,0.06)">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------------------------
+   Silvaa Shop - final file
+   - localStorage users (sha256)
+   - admin user pre-created: silvaazxll / Quadros123
+   - admin can add products with stock
+   - checkout: PIX or Mercado Pago (same PIX key)
+   - automatic delivery: link to Drive folder shown as "Baixar Pack" after payment
+   --------------------------- */
+
+/* ====== CONFIG ======
+   Colei aqui seu link da pasta Drive fornecida:
+   https://drive.google.com/drive/folders/1GbE0N2O-CWSoP2tWhOoFN_m_isbkWbEO?usp=drive_link
+   ===================================================== */
+const DRIVE_PACK_LINK = 'https://drive.google.com/drive/folders/1GbE0N2O-CWSoP2tWhOoFN_m_isbkWbEO?usp=drive_link';
+
+/* ---- helpers ---- */
+const $ = id => document.getElementById(id);
+$('year').textContent = new Date().getFullYear();
+
+async function sha256Hex(str){
+  const enc = new TextEncoder();
+  const data = enc.encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function formatBRL(v){ return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function escapeHtml(s){ return (s+'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+
+/* ---- localStorage keys & defaults ---- */
+const LS_USERS = 'ss_users';
+const LS_SESSION = 'ss_session';
+const LS_CART = 'ss_cart';
+const LS_PRODUCTS = 'ss_products';
+const LS_ORDERS = 'ss_orders';
+const LS_PIXCFG = 'ss_pixcfg';
+
+const defaultPix = { key:'diaspaulo3065@gmail.com', name:'Dias Paulo', info:'PIX / Mercado Pago (demo)' };
+
+/* create admin user if missing */
+async function ensureAdminUser(){
+  const users = loadUsers();
+  if (!users['silvaazxll']){
+    const h = await sha256Hex('Quadros123');
+    users['silvaazxll'] = { pass: h, isAdmin: true };
+    saveUsers(users);
+  } else {
+    if (!users['silvaazxll'].isAdmin){
+      users['silvaazxll'].isAdmin = true;
+      saveUsers(users);
+    }
+  }
+  if (!localStorage.getItem(LS_PIXCFG)) localStorage.setItem(LS_PIXCFG, JSON.stringify(defaultPix));
+  if (!localStorage.getItem(LS_PRODUCTS)) {
+    const seed = [
+      { id:'p-ex1', title:'Conta Steam - Exemplo 1', desc:'Conta Steam com jogos básicos', price: 39.90, stock: 2 },
+      { id:'p-ex2', title:'Skin Rara', desc:'Skin exclusiva, quantidade limitada', price: 14.90, stock: 5 },
+      { id:'p-ex3', title:'Boost de XP', desc:'7 dias de boost', price: 24.90, stock: 10 }
+    ];
+    localStorage.setItem(LS_PRODUCTS, JSON.stringify(seed));
+  }
+}
+function loadUsers(){ try { return JSON.parse(localStorage.getItem(LS_USERS) || '{}'); } catch(e){ return {}; } }
+function saveUsers(u){ localStorage.setItem(LS_USERS, JSON.stringify(u)); }
+function loadSession(){ return localStorage.getItem(LS_SESSION) || null; }
+function saveSession(u){ if (u) localStorage.setItem(LS_SESSION, u); else localStorage.removeItem(LS_SESSION); }
+function loadCartMap(){ try { return JSON.parse(localStorage.getItem(LS_CART) || '{}'); } catch(e){ return {}; } }
+function saveCartMap(m){ localStorage.setItem(LS_CART, JSON.stringify(m)); }
+function loadProducts(){ try { return JSON.parse(localStorage.getItem(LS_PRODUCTS) || '[]'); } catch(e){ return []; } }
+function saveProducts(p){ localStorage.setItem(LS_PRODUCTS, JSON.stringify(p)); }
+function loadOrders(){ try { return JSON.parse(localStorage.getItem(LS_ORDERS) || '[]'); } catch(e){ return []; } }
+function saveOrders(o){ localStorage.setItem(LS_ORDERS, JSON.stringify(o)); }
+function loadPixCfg(){ try { return JSON.parse(localStorage.getItem(LS_PIXCFG) || 'null'); } catch(e){ return null; } }
+function savePixCfg(c){ localStorage.setItem(LS_PIXCFG, JSON.stringify(c)); }
+
+/* ---- UI refs ---- */
+const loginView = $('loginView'), registerView = $('registerView'), authCard = $('authCard');
+const loginUser = $('loginUser'), loginPass = $('loginPass'), btnLogin = $('btnLogin'), loginMsg = $('loginMsg');
+const regUser = $('regUser'), regPass = $('regPass'), regPass2 = $('regPass2'), btnRegister = $('btnRegister'), registerMsg = $('registerMsg');
+const toRegister = $('toRegister'), toLogin = $('toLogin');
+
+const storeView = $('storeView'), userBubble = $('userBubble'), btnLogout = $('btnLogout');
+const productGrid = $('productGrid'), searchInput = $('searchInput');
+const cartToggle = $('cartToggle'), cartPanel = $('cartPanel'), cartList = $('cartList'), cartTotal = $('cartTotal'), openCheckout = $('openCheckout');
+
+const checkoutModal = $('checkoutModal'), checkoutItems = $('checkoutItems'), checkoutTotal = $('checkoutTotal');
+const payNowBtn = $('payNowBtn'), cancelCheckout = $('cancelCheckout');
+const checkoutName = $('checkoutName'), checkoutSurname = $('checkoutSurname'), checkoutEmail = $('checkoutEmail'), checkoutDiscord = $('checkoutDiscord'), agreeTerms = $('agreeTerms');
+
+const pixPanel = $('pixPanel'), pixContent = $('pixContent'), copyPixBtn = $('copyPixBtn'), confirmPaidBtn = $('confirmPaidBtn'), downloadPackBtn = $('downloadPackBtn');
+
+const adminPanelBtn = $('adminPanelBtn'), adminModal = $('adminModal'), addProdBtn = $('addProdBtn'), closeAdmin = $('closeAdmin');
+const admTitle = $('admTitle'), admDesc = $('admDesc'), admPrice = $('admPrice'), admStock = $('admStock'), adminProdList = $('adminProdList'), adminInfo = $('adminInfo');
+
+let currentUser = loadSession();
+let cartMap = loadCartMap();
+if (!cartMap.guest) cartMap.guest = [];
+
+/* ---- initialization ---- */
+(async function init(){
+  await ensureAdminUser();
+  renderProducts(loadProducts());
+  renderCart();
+  showAppForUser();
+})();
+
+/* ---- show app or auth ---- */
+function showAppForUser(){
+  currentUser = loadSession();
+  if (currentUser){
+    authCard.style.display = 'none';
+    storeView.style.display = 'flex';
+    userBubble.textContent = 'Olá, ' + currentUser;
+  } else {
+    authCard.style.display = 'block';
+    storeView.style.display = 'none';
+  }
+}
+
+/* ---- auth actions ---- */
+toRegister.addEventListener('click', ()=> { loginView.style.display='none'; registerView.style.display='block'; loginMsg.textContent=''; registerMsg.textContent=''; });
+toLogin.addEventListener('click', ()=> { registerView.style.display='none'; loginView.style.display='block'; loginMsg.textContent=''; registerMsg.textContent=''; });
+
+btnRegister.addEventListener('click', async ()=>{
+  const username = regUser.value.trim();
+  const p1 = regPass.value, p2 = regPass2.value;
+  if (!username || !p1 || !p2){ registerMsg.textContent='Preencha todos os campos.'; return; }
+  if (p1 !== p2){ registerMsg.textContent='Senhas não conferem.'; return; }
+  const users = loadUsers();
+  if (users[username]){ registerMsg.textContent='Usuário já existe.'; return; }
+  registerMsg.textContent = 'Criando...';
+  const hashed = await sha256Hex(p1);
+  users[username] = { pass: hashed, isAdmin: false };
+  saveUsers(users);
+  cartMap = loadCartMap(); if (!cartMap[username]) cartMap[username] = []; saveCartMap(cartMap);
+  registerMsg.textContent = 'Conta criada! Faça login.';
+  setTimeout(()=> { regUser.value=''; regPass.value=''; regPass2.value=''; toLogin.click(); }, 800);
+});
+
+btnLogin.addEventListener('click', async ()=>{
+  const username = loginUser.value.trim();
+  const pass = loginPass.value;
+  if (!username || !pass){ loginMsg.textContent='Preencha usuário e senha.'; return; }
+  const users = loadUsers();
+  const u = users[username];
+  if (!u) { loginMsg.textContent='Usuário não encontrado.'; return; }
+  const h = await sha256Hex(pass);
+  if (h !== u.pass) { loginMsg.textContent='Senha incorreta.'; return; }
+  // success
+  saveSession(username);
+  currentUser = username;
+  if (u.isAdmin) localStorage.setItem('ss_isAdmin','true'); else localStorage.removeItem('ss_isAdmin');
+  // merge guest cart
+  cartMap = loadCartMap();
+  if (!cartMap[username]) cartMap[username] = [];
+  const guest = cartMap.guest || [];
+  for (const it of guest){
+    const ex = cartMap[username].find(x=>x.id===it.id);
+    if (ex) ex.qty += it.qty; else cartMap[username].push({...it});
+  }
+  cartMap.guest = []; saveCartMap(cartMap);
+  loginMsg.textContent='Login bem-sucedido!';
+  setTimeout(()=> { showAppForUser(); renderProducts(loadProducts()); renderCart(); }, 500);
+});
+
+btnLogout.addEventListener('click', ()=>{
+  saveSession(null);
+  localStorage.removeItem('ss_isAdmin');
+  currentUser = null;
+  showAppForUser();
+});
+
+/* ---- products rendering & admin management ---- */
+function renderProducts(list){
+  productGrid.innerHTML = '';
+  list.forEach(p=>{
+    const el = document.createElement('div'); el.className='card';
+    const thumb = document.createElement('div'); thumb.className='thumb';
+    thumb.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">${escapeHtml((p.title+'').slice(0,18))}</div>`;
+    el.appendChild(thumb);
+    const t = document.createElement('div'); t.className='title'; t.textContent = p.title; el.appendChild(t);
+    const d = document.createElement('div'); d.className='desc'; d.textContent = p.desc; el.appendChild(d);
+    const stockLine = document.createElement('div'); stockLine.className='muted'; stockLine.style.fontSize='13px'; stockLine.textContent = 'Estoque: ' + (p.stock || 0); el.appendChild(stockLine);
+    const pr = document.createElement('div'); pr.className='price-row';
+    const price = document.createElement('div'); price.className='price'; price.textContent = formatBRL(p.price);
+    const btn = document.createElement('button'); btn.className='buy'; btn.textContent = (p.stock && p.stock>0) ? 'Adicionar' : 'Esgotado';
+    if (!p.stock || p.stock<=0) btn.disabled = true;
+    btn.onclick = ()=> addToCart(p.id);
+    pr.appendChild(price); pr.appendChild(btn); el.appendChild(pr);
+    productGrid.appendChild(el);
+  });
+}
+
+function refreshAdminProdList(){
+  const arr = loadProducts();
+  adminProdList.innerHTML = '';
+  arr.forEach(p=>{
+    const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.padding='6px 0'; row.style.borderBottom='1px dashed rgba(255,255,255,0.04)';
+    row.innerHTML = `<div style="flex:1"><div style="font-weight:800">${escapeHtml(p.title)}</div><div class="muted" style="font-size:13px">${p.desc}</div><div class="muted" style="font-size:13px">Preço: ${formatBRL(p.price)} — Estoque: ${p.stock||0}</div></div>`;
+    const actions = document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px';
+    const del = document.createElement('button'); del.className='small-btn'; del.textContent='Remover'; del.onclick = ()=> { if(confirm('Remover produto?')){ removeProduct(p.id); } };
+    const inc = document.createElement('button'); inc.className='small-btn'; inc.textContent='+1'; inc.onclick = ()=> { changeStock(p.id, +1); };
+    const dec = document.createElement('button'); dec.className='small-btn'; dec.textContent='-1'; dec.onclick = ()=> { changeStock(p.id, -1); };
+    actions.appendChild(inc); actions.appendChild(dec); actions.appendChild(del);
+    row.appendChild(actions);
+    adminProdList.appendChild(row);
+  });
+}
+
+function addProduct(title, desc, price, stock){
+  const arr = loadProducts();
+  const id = 'p_' + Date.now().toString(36);
+  arr.unshift({ id, title, desc, price: Number(price)||0, stock: Number(stock)||0 });
+  saveProducts(arr);
+  renderProducts(arr); refreshAdminProdList();
+}
+
+function removeProduct(id){
+  let arr = loadProducts();
+  arr = arr.filter(x=>x.id!==id);
+  saveProducts(arr); renderProducts(arr); refreshAdminProdList();
+}
+
+function changeStock(id, delta){
+  const arr = loadProducts();
+  const p = arr.find(x=>x.id===id); if (!p) return;
+  p.stock = Math.max(0, (p.stock||0) + delta);
+  saveProducts(arr); renderProducts(arr); refreshAdminProdList();
+}
+
+/* ---- cart handling ---- */
+function getActiveCartArray(){
+  cartMap = loadCartMap();
+  const key = currentUser || 'guest';
+  if (!cartMap[key]) cartMap[key] = [];
+  return cartMap[key];
+}
+function saveActiveCartArray(arr){
+  cartMap = loadCartMap();
+  const key = currentUser || 'guest';
+  cartMap[key] = arr;
+  saveCartMap(cartMap);
+}
+
+function addToCart(productId){
+  const products = loadProducts();
+  const prod = products.find(p=>p.id===productId); if (!prod) { alert('Produto inexistente.'); return; }
+  if (!prod.stock || prod.stock<=0){ alert('Produto sem estoque.'); return; }
+  const arr = getActiveCartArray();
+  const ex = arr.find(x=>x.id===productId);
+  if (ex) ex.qty += 1; else arr.push({ id: productId, qty: 1 });
+  saveActiveCartArray(arr); renderCart();
+  alert('Produto adicionado ao carrinho.');
+}
+
+function removeFromCart(productId){
+  let arr = getActiveCartArray();
+  arr = arr.filter(x=>x.id!==productId);
+  saveActiveCartArray(arr); renderCart();
+}
+
+function changeQty(productId, delta){
+  const arr = getActiveCartArray(); const it = arr.find(x=>x.id===productId); if (!it) return;
+  it.qty += delta; if (it.qty <= 0) removeFromCart(productId); else saveActiveCartArray(arr);
+  renderCart();
+}
+
+function renderCart(){
+  const arr = getActiveCartArray();
+  cartList.innerHTML = '';
+  let total = 0;
+  if (!arr || arr.length===0) cartList.innerHTML = '<p class="muted">Carrinho vazio.</p>';
+  else {
+    for (const it of arr){
+      const prod = loadProducts().find(p=>p.id===it.id); if (!prod) continue;
+      total += prod.price * it.qty;
+      const el = document.createElement('div'); el.className='cart-item';
+      el.innerHTML = `<div class="cart-thumb">${escapeHtml(prod.title.split(' ')[0])}</div>`;
+      const meta = document.createElement('div'); meta.style.flex='1';
+      meta.innerHTML = `<div style="font-weight:800">${escapeHtml(prod.title)}</div><div class="muted">Quantidade: ${it.qty}</div><div class="muted">Subtotal: ${formatBRL(prod.price * it.qty)}</div>`;
+      const actions = document.createElement('div'); actions.style.display='flex'; actions.style.flexDirection='column'; actions.style.gap='6px';
+      const plus = document.createElement('button'); plus.className='small-btn'; plus.textContent='+'; plus.onclick = ()=> changeQty(it.id, +1);
+      const minus = document.createElement('button'); minus.className='small-btn'; minus.textContent='-'; minus.onclick = ()=> changeQty(it.id, -1);
+      const del = document.createElement('button'); del.className='small-btn'; del.textContent='Remover'; del.onclick = ()=> removeFromCart(it.id);
+      actions.appendChild(plus); actions.appendChild(minus); actions.appendChild(del);
+      el.appendChild(meta); el.appendChild(actions);
+      cartList.appendChild(el);
+    }
+  }
+  cartTotal.textContent = formatBRL(total);
+}
+
+/* cart toggle */
+cartToggle.addEventListener('click', ()=> {
+  cartPanel.style.display = (cartPanel.style.display === 'none' || cartPanel.style.display === '') ? 'block' : 'none';
+  renderCart();
+});
+
+/* open checkout */
+openCheckout.addEventListener('click', ()=> {
+  const arr = getActiveCartArray();
+  if (!arr || arr.length===0){ alert('Carrinho vazio.'); return; }
+  checkoutItems.innerHTML = ''; let total = 0;
+  for (const it of arr){
+    const prod = loadProducts().find(p=>p.id===it.id); if (!prod) continue;
+    total += prod.price * it.qty;
+    const row = document.createElement('div'); row.style.marginBottom='8px';
+    row.innerHTML = `<div style="font-weight:800">${escapeHtml(prod.title)}</div><div class="muted">${it.qty} × ${formatBRL(prod.price)} = ${formatBRL(prod.price * it.qty)}</div>`;
+    checkoutItems.appendChild(row);
+  }
+  checkoutTotal.textContent = formatBRL(total);
+  checkoutModal.style.display = 'block';
+});
+
+/* close checkout */
+cancelCheckout.addEventListener('click', ()=> { checkoutModal.style.display = 'none'; });
+
+/* get payment method */
+function getSelectedPayMethod(){
+  const r = document.querySelector('input[name="payMethod"]:checked'); return r ? r.value : 'pix';
+}
+
+/* QR util */
+function makeQrUrl(text){ return 'https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=' + encodeURIComponent(text); }
+
+/* show pix/mercadopago panel with same key and optional download btn */
+function showPixPanel(order, autoShowDownload){
+  const cfg = loadPixCfg() || defaultPix;
+  const totalText = formatBRL(order.total);
+  const displayText = `chave:${cfg.key}\nrecebedor:${cfg.name}\nvalor:${totalText}\npedido:${order.id}`;
+  const qr = makeQrUrl(displayText);
+  pixContent.innerHTML = `<div style="display:flex; gap:10px;"><div style="min-width:120px"><img src="${qr}" style="width:120px;height:120px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)"></div><div style="flex:1"><div style="font-weight:900">${escapeHtml(cfg.name)}</div><div class="muted" style="margin-top:6px">Chave:</div><div style="font-weight:800;word-break:break-all">${escapeHtml(cfg.key)}</div><div class="muted" style="margin-top:6px">Valor: <strong>${totalText}</strong></div></div></div>`;
+  // show download button if order already paid (or autoShowDownload true)
+  if (order.status === 'paid' || autoShowDownload) {
+    downloadPackBtn.style.display = 'block';
+    downloadPackBtn.href = DRIVE_PACK_LINK;
+  } else {
+    downloadPackBtn.style.display = 'none';
+  }
+  pixPanel.style.display = 'block';
+}
+
+/* pay now (creates order) */
+payNowBtn.addEventListener('click', ()=> {
+  if (!agreeTerms.checked){ alert('Aceite os termos.'); return; }
+  const arr = getActiveCartArray();
+  if (!arr || arr.length===0){ alert('Carrinho vazio.'); return; }
+  // validate stock
+  const products = loadProducts();
+  for (const it of arr){
+    const prod = products.find(p=>p.id===it.id);
+    if (!prod || (prod.stock || 0) < it.qty){ alert('Estoque insuficiente para: ' + (prod?prod.title:'produto')); return; }
+  }
+  // create order
+  const total = arr.reduce((s,it)=> {
+    const p = loadProducts().find(x=>x.id===it.id); return s + (p? p.price * it.qty : 0);
+  }, 0);
+  const order = { id:'ord_'+Date.now(), user: currentUser || 'guest', items: arr, total, contact: { name: checkoutName.value||'', email: checkoutEmail.value||'' }, method: getSelectedPayMethod(), status:'pending', date:new Date().toISOString() };
+  const orders = loadOrders(); orders.push(order); saveOrders(orders);
+  // decrement stock
+  const prods = loadProducts();
+  for (const it of arr){
+    const p = prods.find(x=>x.id===it.id);
+    if (p) p.stock = Math.max(0, (p.stock||0) - it.qty);
+  }
+  saveProducts(prods);
+  // clear cart
+  saveActiveCartArray([]);
+  renderCart();
+  checkoutModal.style.display = 'none';
+
+  // if admin logged in, auto-confirm payment and show download
+  const isAdmin = localStorage.getItem('ss_isAdmin') === 'true';
+  if (isAdmin && currentUser === 'silvaazxll'){
+    order.status = 'paid'; order.paidAt = new Date().toISOString();
+    // update orders storage
+    const all = loadOrders(); const idx = all.findIndex(o=>o.id===order.id);
+    if (idx>=0) { all[idx] = order; saveOrders(all); }
+    alert('Pedido criado e marcado como PAGO (modo admin). ID: ' + order.id);
+    // show pix panel with download ready
+    showPixPanel(order, true);
+  } else {
+    // Show PIX/MP panel to user with QR & key (no download yet)
+    showPixPanel(order, false);
+    alert('Pedido criado (simulado). Siga as instruções para pagar via PIX ou Mercado Pago.');
+  }
+
+  renderProducts(loadProducts());
+});
+
+/* copy pix key */
+copyPixBtn.addEventListener('click', ()=> {
+  const cfg = loadPixCfg() || defaultPix;
+  navigator.clipboard.writeText(cfg.key).then(()=> alert('Chave copiada: ' + cfg.key)).catch(()=> prompt('Copie manualmente a chave:', cfg.key));
+});
+
+/* confirm payment (simulated) */
+confirmPaidBtn.addEventListener('click', ()=> {
+  const orders = loadOrders();
+  const user = currentUser || 'guest';
+  const last = [...orders].reverse().find(o => o.user === user && o.status === 'pending');
+  if (!last) { alert('Nenhum pedido pendente encontrado.'); return; }
+  last.status = 'paid'; last.paidAt = new Date().toISOString();
+  saveOrders(orders);
+  // show download link now
+  downloadPackBtn.style.display = 'block';
+  downloadPackBtn.href = DRIVE_PACK_LINK;
+  pixPanel.style.display = 'block';
+  alert('Pagamento confirmado (simulado) para pedido ' + last.id + '. O botão "Baixar Pack" está disponível.');
+});
+
+/* ---- admin panel controls ---- */
+adminPanelBtn.addEventListener('click', ()=> {
+  const isAdmin = localStorage.getItem('ss_isAdmin') === 'true';
+  if (!isAdmin){ alert('Somente admin pode acessar o painel. Faça login como silvaazxll.'); return; }
+  adminModal.style.display = 'block';
+  refreshAdminProdList();
+  adminInfo.innerHTML = `<div class="admin-badge">ADMIN</div><div style="margin-top:8px">Usuário: ${escapeHtml(loadSession()||'')}</div>`;
+});
+closeAdmin.addEventListener('click', ()=> { adminModal.style.display = 'none'; });
+
+addProdBtn.addEventListener('click', ()=> {
+  const t = admTitle.value.trim(), d = admDesc.value.trim(), p = parseFloat(admPrice.value), s = parseInt(admStock.value);
+  if (!t || isNaN(p) || isNaN(s)){ alert('Preencha título, preço numérico e estoque numérico.'); return; }
+  addProduct(t,d,p,s); admTitle.value=''; admDesc.value=''; admPrice.value=''; admStock.value='';
+  alert('Produto adicionado.');
+});
+
+/* ---- search filter ---- */
+searchInput.addEventListener('input', (e)=> {
+  const q = e.target.value.trim().toLowerCase();
+  const all = loadProducts();
+  const filtered = all.filter(p => p.title.toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q));
+  renderProducts(filtered);
+});
+
+/* ---- admin quick: ensure admin session false if not logged in ---- */
+window.addEventListener('load', ()=> {
+  const user = loadSession();
+  if (user){
+    const users = loadUsers();
+    if (users[user] && users[user].isAdmin) localStorage.setItem('ss_isAdmin','true'); else localStorage.removeItem('ss_isAdmin');
+  }
+});
+
+/* ---- initial render helpers ---- */
+function refreshUIAfterChanges(){
+  renderProducts(loadProducts());
+  renderCart();
+  refreshAdminProdList();
+}
+function renderProductsFresh(){ renderProducts(loadProducts()); refreshAdminProdList(); }
+
+/* ---- keyboard: escape closes modals ---- */
+document.addEventListener('keydown', (e)=> {
+  if (e.key === 'Escape'){
+    cartPanel.style.display = 'none'; checkoutModal.style.display = 'none'; pixPanel.style.display = 'none'; adminModal.style.display = 'none';
+  }
+});
+
+/* expose debug functions */
+window.__silva_shop = {
+  loadProducts, saveProducts, loadOrders, loadUsers, renderProducts: renderProductsFresh
+};
+</script>
+
+</body>
+</html>
